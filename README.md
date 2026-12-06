@@ -43,4 +43,4 @@ python3 src/payoff.py --balance 400000 --rate 0.06 --years 25 --extra 1000 --inf
 python3 -m unittest tests.test_payoff
 ```
 
-`docs/index.html` is the same arithmetic in a browser, with nothing sent anywhere. The tests pin the public example to the cent.
+The [calculator](https://gmsuhas.github.io/suhas-payoff-rate/) is the same arithmetic in a browser, with nothing sent anywhere. The tests pin the public example to the cent.
