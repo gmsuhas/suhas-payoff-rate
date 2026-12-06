@@ -4,13 +4,12 @@ The annual return an alternative has to earn so that setting aside a fixed
 monthly amount leaves you no worse off than sending it to the loan. Before
 tax, and compared on the dollars the loan would actually absorb, that return
 is just under the loan's own rate (5.90% against 6% in the public example),
-because the loan's last month absorbs less than a full extra payment. Inflation changes the real rate and the real balance
-by the same amount, so it drops out of the comparison. Counting both is
-counting one discount twice.
+because the loan's last month absorbs less than a full extra payment.
+Inflation lowers the loan's real rate and the real tying return together,
+so it does not open a gap between them. A second, separate figure, the
+whole balance discounted back to today, is often quoted as if it were
+that same saving. It is not.
 """
-
-import calendar
-
 
 def monthly_rate(apr):
     """US mortgage convention: the annual rate divided by twelve."""

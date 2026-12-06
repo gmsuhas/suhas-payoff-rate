@@ -99,6 +99,19 @@ class Inflation(unittest.TestCase):
         self.assertAlmostEqual(at_four * 100, 2.0844, places=3)
         self.assertLess(at_four, at_zero)
 
+    def test_real_tying_returns_at_four_percent(self):
+        untaxed = real_rate(matched_rate(BALANCE, APR, TERM, EXTRA), 0.04)
+        taxed = real_rate(matched_rate(BALANCE, APR, TERM, EXTRA, tax=0.188), 0.04)
+        self.assertAlmostEqual(untaxed * 100, 1.9873, places=3)
+        self.assertAlmostEqual(taxed * 100, 3.0056, places=3)
+
+    def test_discounted_balance_is_not_the_inflation_cost(self):
+        owed = balance_at(BALANCE, APR, TERM, 165)
+        discounted = owed / (1.04) ** (165 / 12)
+        self.assertAlmostEqual(discounted, 147283.73, places=2)
+        erosion = inflation_cost(BALANCE, APR, TERM, EXTRA, 0.04)["erosion"]
+        self.assertGreater(owed - discounted, erosion)
+
 
 class Guards(unittest.TestCase):
     def test_no_extra_runs_the_full_term(self):

@@ -26,15 +26,13 @@ Not prepaying leaves $109,622.99 more outstanding on average over those 165 mont
 | Inflation at 4% gives back | $59,214.73 |
 | Net cost | $31,224.24 |
 
-"A 6% loan at 4% inflation really costs 2%" is that subtraction phrased as a rate. "The $252,559.20 balance is only worth $147,283.73 today" is the same subtraction phrased as a price. Quoting both counts the $59,214.73 twice and invents a discount the loan does not offer. The two figures move together because they are one figure.
+"A 6% loan at 4% inflation really costs 2%" is that subtraction said as a rate. "The $252,559.20 balance is only worth $147,283.73 today" is a different one: it is the whole balance brought back at 4% over the 165 months, and it includes the principal, not just the interest. The popular version quotes them back to back as if they were one discount. They are two, and the second is not a saving on top of the first.
 
 The 4% is the CPI for the year through October 2026, released November 10, and it is approximate: the October 2025 index was never published during the shutdown, so the comparison uses an estimate. It describes that year, not the next 25.
 
 ## Tax is the term that does not cancel
 
-Tax applies to nominal gains, and nominal gains include inflation, which the tax code does not remove. At 4% inflation the real return that ties paying the loan off is 1.99% untaxed and 3.01% with the gain taxed at 18.8%. The gap widens as inflation rises, because more of the taxed gain was never real. The account is the only input that changes the answer.
-
-"Really costs 2%" and "the balance is only worth $147,283.73 today" are not the same subtraction. $147,283.73 is the entire $252,559.20 brought back at 4% over the 165 months. The $59,214.73 above is the inflation on the extra balance carried along the way. Quoting both as one discount counts two different things as one.
+Tax applies to nominal gains, and nominal gains include inflation, which the tax code does not remove. The rate itself does not depend on inflation: the same comparison needs 6.90% whether prices are flat or not. What inflation changes is how much of that 6.90% was ever real. At 4% the real return that ties paying the loan off is 1.99% untaxed and 3.01% with the gain taxed at 18.8%. That point of tax does not grow as inflation rises. It shrinks a little, because the same nominal gain is worth less in today's dollars. The account is still the only input that changes the answer.
 
 ## Run it
 
@@ -43,4 +41,4 @@ python3 src/payoff.py --balance 400000 --rate 0.06 --years 25 --extra 1000 --inf
 python3 -m unittest tests.test_payoff
 ```
 
-The [calculator](https://gmsuhas.github.io/suhas-payoff-rate/) is the same arithmetic in a browser, with nothing sent anywhere. The tests pin the public example to the cent.
+The [calculator](https://gmsuhas.github.io/suhas-payoff-rate/) is the same arithmetic in a browser, with nothing sent anywhere. The tests pin the public example, including the two real rates and the discounted balance, to the cent.
