@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Suhas Payoff Rate</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; background: #08111f; color: #f4f1ea;
+         font: 16px/1.5 -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 680px; margin: 0 auto; padding: 40px 20px 64px; }
+  h1 { font-size: 28px; font-weight: 600; margin: 0 0 8px; }
+  .lede { color: #93a0ad; margin: 0 0 28px; }
+  form { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 16px; }
+  label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #93a0ad; }
+  input { background: #0c1829; color: #f4f1ea; border: 1px solid #243348;
+          border-radius: 8px; padding: 10px 12px; font-size: 16px; }
+  input:focus { outline: 2px solid #7ec8c3; border-color: transparent; }
+  .out { margin-top: 28px; display: grid; gap: 12px; }
+  .card { background: #0c1829; border-radius: 12px; padding: 14px 16px;
+          border: 1px solid #243348; border-left-width: 4px; }
+  .card b { display: block; font-size: 20px; font-weight: 600; }
+  .card span { color: #93a0ad; font-size: 13px; }
+  .amber { border-left-color: #f0a060; } .amber b { color: #f0a060; }
+  .teal { border-left-color: #7ec8c3; } .teal b { color: #7ec8c3; }
+  .red { border-left-color: #e15a4a; } .red b { color: #e15a4a; }
+  .note { color: #93a0ad; font-size: 13px; margin-top: 18px; }
+  code { background: #0c1829; padding: 1px 5px; border-radius: 4px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Suhas Payoff Rate</h1>
+  <p class="lede">The return your money has to earn to tie paying the loan off early. It comes out just under the loan's own rate, and the inflation discount people quote twice is one number.</p>
+  <form id="f">
+    <label>Balance<input id="balance" type="number" value="400000" min="0" step="1000"></label>
+    <label>Rate, percent<input id="rate" type="number" value="6" min="0" step="0.125"></label>
+    <label>Years left<input id="years" type="number" value="25" min="1" step="1"></label>
+    <label>Extra per month<input id="extra" type="number" value="1000" min="0" step="50"></label>
+    <label>Inflation, percent<input id="inflation" type="number" value="4" min="0" step="0.1"></label>
+    <label>Tax on the gain, percent<input id="tax" type="number" value="0" min="0" max="99" step="0.1"></label>
+  </form>
+  <div class="out" id="out"></div>
+  <p class="note">The rate solves (1 − t) · E · ((1 + g)^N − 1) / g + t · N · E = B, with g monthly and the result quoted as 12 · g. The deposits are the extra principal the loan actually absorbs each month, so the last month's shortfall is not counted. Computed in the browser. Nothing is sent anywhere.</p>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+
+function payment(balance, apr, months) {
+  const r = apr / 12;
+  if (r === 0) return balance / months;
+  return balance * r / (1 - Math.pow(1 + r, -months));
+}
+
+function schedule(balance, apr, term, extra) {
+  const r = apr / 12;
+  const due = payment(balance, apr, term);
+  const rows = [];
+  for (let m = 1; m <= term; m++) {
+    const start = balance;
+    const owed = balance * (1 + r);
+    const paid = Math.min(owed, due + extra);
+    balance = owed - paid;
+    const contractual = Math.min(due, start * (1 + r));
+    rows.push({ start, paid, extra: Math.max(0, paid - contractual), balance });
+    if (balance <= 1e-6) { rows[rows.length - 1].balance = 0; break; }
+  }
+  return rows;
+}
+
+function solve(rows, owed, tax) {
+  const deposits = rows.map(r => r.extra);
+  const contributed = deposits.reduce((a, x) => a + x, 0);
+  const value = g => {
+    let grown = 0;
+    for (const x of deposits) grown = grown * (1 + g) + x;
+    return grown - tax * Math.max(0, grown - contributed);
+  };
+  let lo = -0.05, hi = 0.1;
+  for (let i = 0; i < 200; i++) {
+    const mid = (lo + hi) / 2;
+    if (value(mid) >= owed) hi = mid; else lo = mid;
+  }
+  return (lo + hi) / 2;
+}
+
+function money(v) {
+  return v.toLocaleString("en-US", { style: "currency", currency: "USD" });
+}
+function pct(v) { return (v * 100).toFixed(2) + "%"; }
+
+function render() {
+  const balance = +$("balance").value;
+  const apr = +$("rate").value / 100;
+  const term = Math.round(+$("years").value * 12);
+  const extra = +$("extra").value;
+  const inflation = +$("inflation").value / 100;
+  const tax = +$("tax").value / 100;
+  const out = $("out");
+  if (!(balance > 0 && term > 0 && extra > 0)) { out.innerHTML = ""; return; }
+
+  const rows = schedule(balance, apr, term, extra);
+  if (rows[rows.length - 1].balance !== 0) {
+    out.innerHTML = '<div class="card red"><b>Never</b><span>That extra does not clear the loan within its term.</span></div>';
+    return;
+  }
+  const n = rows.length;
+  const waiting = schedule(balance, apr, term, 0);
+  const owed = waiting[n - 1].balance;
+  const rate = solve(rows, owed, tax) * 12;
+  const absorbed = rows.reduce((a, r) => a + r.extra, 0);
+
+  const r = apr / 12;
+  const im = Math.pow(1 + inflation, 1 / 12) - 1;
+  let interest = 0, erosion = 0;
+  for (let i = 0; i < n; i++) {
+    const gap = waiting[i].start - rows[i].start;
+    interest += gap * r;
+    erosion += gap * im;
+  }
+
+  const cards = [
+    ["amber", pct(rate), tax > 0
+      ? `to tie paying it off, after ${(tax*100).toFixed(1)}% tax on the gain`
+      : `to tie paying it off in month ${n}, on the ${money(absorbed)} the loan absorbs. The loan charges ${pct(apr)}`],
+    ["teal", money(interest), `interest you pay on the balance you kept by not prepaying`],
+    ["teal", "− " + money(erosion), `inflation at ${pct(inflation)} gives this much of it back`],
+    ["red", money(interest - erosion), `still owed. The shrinking balance is the line above, not a second saving`],
+  ];
+  out.innerHTML = cards.map(([c, b, s]) =>
+    `<div class="card ${c}"><b>${b}</b><span>${s}</span></div>`).join("");
+}
+
+document.getElementById("f").addEventListener("input", render);
+render();
+</script>
+</body>
+</html>
