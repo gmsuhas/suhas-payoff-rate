@@ -12,9 +12,9 @@ B is the balance left after N months of ordinary payments, E is the monthly amou
 
 ## What it finds
 
-On a $400,000 loan at a fixed 6% with 25 years left and $1,000 a month extra, the loan is paid off in month 165. At that point $252,559.20 would still be owed, and the rate that grows a full $1,000 a month for 165 months into that balance is 5.85% before tax and 6.85% with the gain taxed at 18.8%.
+On a $400,000 loan at a fixed 6% with 25 years left and $1,000 a month extra, the loan is paid off in month 165, and $252,559.20 would still be owed at that point. The loan absorbs $164,000 of the extra, not $165,000, because its final month needs $697.44 in total, which is less than the contractual payment of $2,577.21, so none of that month's $1,000 reaches the principal.
 
-The 5.85% is not a discount to the loan's 6%. The formula sends a full $1,000 out for all 165 months, $165,000. The loan only absorbs $164,000, because its final month needs $697.44 in total, which is less than the contractual payment of $2,577.21, so none of that month's $1,000 reaches the principal. Compare the dollars the loan actually takes and the tying return is 5.90%. Grown at the loan's own 6%, those $164,000 finish $1,879.77 ahead of the $252,559.20 balance, which is why the tying return is 5.90% and not exactly 6%. At 18.8% tax on the gain the same comparison needs 6.90%.
+The formula above assumes a full E every month, and on those dollars the return is 5.85% before tax and 6.85% with the gain taxed at 18.8%. That is not the comparison that matters. The loan never took the last $1,000, so the fair comparison sends each month only the extra principal the loan absorbed that month. On those dollars the tying return is 5.90%. Grown at the loan's own 6%, the $164,000 finishes $1,879.77 ahead of the $252,559.20 balance, which is why the return is 5.90% and not exactly 6%. At 18.8% tax on the gain the same comparison needs 6.90%. The code solves the matched version; the flat version is there so the two can be told apart.
 
 ## Inflation, counted once
 
@@ -32,7 +32,9 @@ The 4% is the CPI for the year through October 2026, released November 10, and i
 
 ## Tax is the term that does not cancel
 
-Tax applies to nominal gains, and nominal gains include inflation, which the tax code does not remove. At 4% inflation the real return that ties paying the loan off is about 1.99% untaxed and about 3.01% with the gain taxed at 18.8%. The gap widens as inflation rises, because more of the taxed gain was never real. The account is the only input that changes the answer.
+Tax applies to nominal gains, and nominal gains include inflation, which the tax code does not remove. At 4% inflation the real return that ties paying the loan off is 1.99% untaxed and 3.01% with the gain taxed at 18.8%. The gap widens as inflation rises, because more of the taxed gain was never real. The account is the only input that changes the answer.
+
+"Really costs 2%" and "the balance is only worth $147,283.73 today" are not the same subtraction. $147,283.73 is the entire $252,559.20 brought back at 4% over the 165 months. The $59,214.73 above is the inflation on the extra balance carried along the way. Quoting both as one discount counts two different things as one.
 
 ## Run it
 

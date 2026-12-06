@@ -41,7 +41,7 @@
     <label>Tax on the gain, percent<input id="tax" type="number" value="0" min="0" max="99" step="0.1"></label>
   </form>
   <div class="out" id="out"></div>
-  <p class="note">The rate solves (1 − t) · E · ((1 + g)^N − 1) / g + t · N · E = B, with g monthly and the result quoted as 12 · g. The deposits are the extra principal the loan actually absorbs each month, so the last month's shortfall is not counted. Computed in the browser. Nothing is sent anywhere.</p>
+  <p class="note">The printed formula assumes a full extra payment every month. This page does not: each deposit is the extra principal the loan actually absorbed that month, so a last month that needs less than the contractual payment contributes nothing. g is monthly and the result is quoted as 12 · g. Computed in the browser. Nothing is sent anywhere.</p>
 </main>
 <script>
 const $ = id => document.getElementById(id);
